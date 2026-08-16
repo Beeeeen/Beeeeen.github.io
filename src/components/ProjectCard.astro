@@ -1,0 +1,213 @@
+---
+import StatusBadge from './StatusBadge.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const href = `/projects/${project.slug}/`;
+
+// Long stack lists overflow the card; the rest are summarised as "+N".
+const VISIBLE_STACK = 4;
+const shown = project.stack.slice(0, VISIBLE_STACK);
+const overflow = project.stack.length - shown.length;
+---
+
+<article class="card">
+  <div class="card__head">
+    <h3 class="card__title">
+      {/* The whole card is clickable via this stretched link. */}
+      <a class="card__link" href={href}>
+        {project.name}
+        <span class="visually-hidden">的專案詳細說明</span>
+      </a>
+    </h3>
+    <StatusBadge status={project.status} />
+  </div>
+
+  <p class="card__tagline">{project.tagline}</p>
+  <p class="card__summary">{project.summary}</p>
+
+  <dl class="card__metrics">
+    {
+      project.metrics.map((metric) => (
+        <div class="metric">
+          <dt class="metric__label">{metric.label}</dt>
+          <dd class="metric__value">{metric.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <ul class="card__stack">
+    {shown.map((tech) => <li class="tag">{tech}</li>)}
+    {overflow > 0 && <li class="tag tag--more">+{overflow}</li>}
+  </ul>
+
+  <div class="card__foot">
+    <span class="card__period">{project.period}</span>
+    <span class="card__cta" aria-hidden="true">
+      查看詳情
+      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </span>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  /* Keyboard users get the same affordance as the hover state. */
+  .card:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+  }
+
+  .card__head {
+    display: flex;
+    /* Baseline, so the badge sits on the title's first line even when the
+       project name wraps onto a second. */
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .card__title {
+    font-size: var(--text-xl);
+    margin: 0;
+    /* Reserve two lines regardless of how long the name is, so the metric
+       rows line up across every card in the row. line-height is 1.15. */
+    min-height: 2.3em;
+  }
+
+  .card__link {
+    text-decoration: none;
+  }
+
+  /* Stretch the title link over the whole card so the card is one hit area. */
+  .card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .card__link:focus-visible {
+    outline: none;
+  }
+
+  .card__tagline {
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .card__summary {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    /* Absorbs the slack so everything below it sits at the same height in
+       every card, however long the tagline wrapped. */
+    flex: 1 1 auto;
+    /* Keeps every card in a row the same height regardless of copy length. */
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card__metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  .metric {
+    min-width: 0;
+  }
+
+  .metric__value {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .metric__label {
+    color: var(--text-faint);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    margin-bottom: 0.15em;
+  }
+
+  .card__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag--more {
+    color: var(--text-faint);
+  }
+
+  .card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: var(--space-4);
+    font-size: var(--text-xs);
+    color: var(--text-faint);
+    font-family: var(--font-mono);
+  }
+
+  .card__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    color: var(--text-muted);
+    transition: color 0.2s var(--ease), gap 0.2s var(--ease);
+  }
+
+  .card:hover .card__cta {
+    color: var(--accent);
+    gap: 0.7em;
+  }
+
+  .card__cta svg {
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

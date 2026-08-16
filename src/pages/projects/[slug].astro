@@ -1,0 +1,373 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import { sortedProjects, statusLabel, type Project } from '../../data/projects';
+import { site } from '../../data/site';
+import { emphasise } from '../../utils/text';
+
+export function getStaticPaths() {
+  return sortedProjects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      // Wraps around, so there is never a dead end at either end of the list.
+      next: sortedProjects[(index + 1) % sortedProjects.length]!,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: project.name,
+  description: project.summary,
+  url: new URL(`/projects/${project.slug}/`, site.url).href,
+  programmingLanguage: project.stack,
+  author: { '@type': 'Person', name: site.author, url: site.url },
+  ...(project.repo ? { codeRepository: project.repo } : {}),
+};
+---
+
+<BaseLayout
+  title={`${project.name} — ${project.tagline}`}
+  description={project.summary}
+  structuredData={structuredData}
+>
+  <article>
+    <header class="head">
+      <div class="container head__inner">
+        <a class="back" href="/#projects">
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M19 12H5M11 18l-6-6 6-6"></path></svg
+          >
+          回到所有專案
+        </a>
+
+        <div class="head__title-row">
+          <h1 class="head__title">{project.name}</h1>
+          <StatusBadge status={project.status} />
+        </div>
+
+        <p class="head__tagline">{project.tagline}</p>
+        <p class="head__summary">{project.summary}</p>
+
+        {
+          (project.demo || project.repo) && (
+            <div class="head__actions">
+              {project.demo && (
+                <a
+                  class="btn btn--primary"
+                  href={project.demo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {project.demo.label}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 17 17 7M9 7h8v8" />
+                  </svg>
+                </a>
+              )}
+              {project.repo && (
+                <a
+                  class="btn btn--ghost"
+                  href={project.repo}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  原始碼
+                </a>
+              )}
+            </div>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container body">
+      <div class="body__main">
+        {
+          project.body.map((paragraph) => (
+            <p class="prose" set:html={emphasise(paragraph)} />
+          ))
+        }
+      </div>
+
+      <aside class="body__aside">
+        <div class="panel">
+          <h2 class="panel__title">關鍵數字</h2>
+          <dl class="facts">
+            {
+              project.metrics.map((metric) => (
+                <div class="fact">
+                  <dt>{metric.label}</dt>
+                  <dd>{metric.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title">技術棧</h2>
+          <ul class="stack">
+            {project.stack.map((tech) => <li class="tag">{tech}</li>)}
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2 class="panel__title">狀態</h2>
+          <dl class="facts">
+            <div class="fact">
+              <dt>目前</dt>
+              <dd>{statusLabel[project.status]}</dd>
+            </div>
+            <div class="fact">
+              <dt>期間</dt>
+              <dd>{project.period}</dd>
+            </div>
+            {
+              !project.repo && (
+                <div class="fact">
+                  <dt>原始碼</dt>
+                  <dd class="fact__muted">私有</dd>
+                </div>
+              )
+            }
+          </dl>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="next" aria-label="下一個專案">
+      <div class="container">
+        <a class="next__link" href={`/projects/${next.slug}/`}>
+          <span class="next__label">下一個專案</span>
+          <span class="next__name">
+            {next.name}
+            <svg viewBox="0 0 24 24" aria-hidden="true"
+              ><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+            >
+          </span>
+        </a>
+      </div>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .head {
+    padding-block: var(--space-6) var(--space-7);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  /* No width override here on purpose: .head__inner inherits .container so its
+     left edge lines up with the body copy below, which uses the same grid. */
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    min-height: 24px;
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    transition: color 0.18s var(--ease), gap 0.18s var(--ease);
+  }
+
+  .back:hover {
+    color: var(--accent);
+    gap: 0.7em;
+  }
+
+  .back svg,
+  .head__actions svg {
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .head__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .head__title {
+    font-size: var(--text-2xl);
+  }
+
+  .head__tagline {
+    margin-top: var(--space-2);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .head__summary {
+    margin-top: var(--space-4);
+    max-width: 56ch;
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-7);
+    padding-block: var(--space-7);
+    align-items: start;
+  }
+
+  @media (min-width: 56rem) {
+    .body {
+      grid-template-columns: minmax(0, 1fr) 17rem;
+      gap: var(--space-7);
+    }
+
+    .body__aside {
+      position: sticky;
+      top: 5rem;
+    }
+  }
+
+  .prose {
+    max-width: 68ch;
+    color: var(--text-muted);
+  }
+
+  .prose + .prose {
+    margin-top: var(--space-4);
+  }
+
+  .prose :global(strong) {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  .body__aside {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .panel {
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .panel__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .facts {
+    margin: var(--space-3) 0 0;
+  }
+
+  .fact {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+  }
+
+  .fact + .fact {
+    border-top: 1px solid var(--border);
+  }
+
+  .fact dt {
+    color: var(--text-faint);
+    font-size: var(--text-sm);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-weight: 650;
+    font-size: var(--text-sm);
+    text-align: right;
+  }
+
+  .fact__muted {
+    color: var(--text-faint);
+    font-weight: 500;
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .next {
+    border-top: 1px solid var(--border);
+  }
+
+  .next__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-6);
+    text-decoration: none;
+  }
+
+  .next__label {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .next__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: var(--text-xl);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    transition: color 0.18s var(--ease), gap 0.18s var(--ease);
+  }
+
+  .next__name svg {
+    width: 0.75em;
+    height: 0.75em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .next__link:hover .next__name {
+    color: var(--accent);
+    gap: 0.8em;
+  }
+</style>

@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { sortedProjects } from '../data/projects';
+import { site } from '../data/site';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.author,
+  url: site.url,
+  jobTitle: site.role,
+  sameAs: [site.links.github, site.links.linkedin].filter(Boolean),
+  knowsAbout: ['Go', 'Python', 'Swift', 'TypeScript', '自動化', '量化研究'],
+};
+
+// Kept as JS strings, not inline markup: a newline + indent inside a template
+// collapses to a space, and between CJK characters that space is visible.
+const heroLede =
+  '從 Go 寫的全自動短影音產線、專門用來證偽策略的量化研究框架，到不連後端、推論全在裝置上跑的 iOS App。這裡放的是我真的動手做出來的東西 —— 附上每個專案的真實狀態，沒有行銷話術。';
+
+const projectsLede =
+  '三個仍在推進的專案，領域差很遠，但都是同一種做法：把一件重複的事拆開，寫成不需要我盯著的系統。';
+
+const principles = [
+  {
+    title: '先想清楚怎麼證明自己錯了',
+    body: '寫程式之前先寫下判斷失敗的條件。Quant 整套流程就是這個原則的極端版本 —— 275 個策略被自己的系統否決，比找到 1 個能用的更值得寫出來。',
+  },
+  {
+    title: '會自己跑的才算做完',
+    body: '需要我每天手動點一次的東西，不算完成。ShipYard 的內容產線掛在排程上，從腳本到上架沒有人介入 —— 標準是我睡著它照常出片。',
+  },
+  {
+    title: '狀態照實寫',
+    body: '這頁每張卡片都標了真實狀態：運行中、開發中、暫停投入。沒上架的就寫沒上架。把「開發中」寫成「已上線」省下的三秒，會在第一個追問時全部還回去。',
+  },
+];
+---
+
+<BaseLayout
+  title={`${site.name} — ${site.role}`}
+  description={site.description}
+  structuredData={structuredData}
+>
+  <section class="hero">
+    <div class="container hero__inner">
+      <p class="eyebrow">
+        <span class="pulse" aria-hidden="true"></span>
+        專案作品集
+      </p>
+
+      <h1 class="hero__title">
+        一個人，把想法做成<br />會自己運轉的系統。
+      </h1>
+
+      <p class="hero__lede">{heroLede}</p>
+
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#projects">
+          看專案
+          <svg viewBox="0 0 24 24" aria-hidden="true"
+            ><path d="M12 5v14M6 13l6 6 6-6"></path></svg
+          >
+        </a>
+        <a
+          class="btn btn--ghost"
+          href={site.links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <p class="eyebrow">Projects</p>
+      <h2 class="section-title">我做過的東西</h2>
+      <p class="section-lede">{projectsLede}</p>
+
+      <div class="grid">
+        {sortedProjects.map((project) => <ProjectCard project={project} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="about">
+    <div class="container">
+      <p class="eyebrow">Approach</p>
+      <h2 class="section-title">我怎麼做事</h2>
+
+      <ol class="principles">
+        {
+          principles.map((principle, index) => (
+            <li class="principle">
+              <span class="principle__num" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <h3 class="principle__title">{principle.title}</h3>
+              <p class="principle__body">{principle.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    position: relative;
+    padding-block: var(--space-7) var(--space-5);
+    overflow: hidden;
+  }
+
+  /* A single soft accent wash behind the headline. Decorative only. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: 50%;
+    width: min(52rem, 120%);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    background: radial-gradient(
+      circle,
+      var(--accent-subtle) 0%,
+      transparent 62%
+    );
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  @media (min-width: 48rem) {
+    .hero {
+      padding-block: var(--space-8) var(--space-6);
+    }
+  }
+
+  .hero__inner {
+    max-width: var(--container-narrow);
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .pulse {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent-ring);
+    animation: pulse 2.4s var(--ease) infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 var(--accent-ring);
+    }
+    70% {
+      box-shadow: 0 0 0 0.5em transparent;
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  .hero__title {
+    margin-top: var(--space-4);
+    font-size: var(--text-3xl);
+    letter-spacing: -0.035em;
+  }
+
+  .hero__lede {
+    margin-top: var(--space-5);
+    margin-inline: auto;
+    max-width: 40ch;
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+
+  .hero__actions svg {
+    width: 1em;
+    height: 1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .section--alt {
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .principles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-5);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: principle;
+  }
+
+  .principle__num {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--accent);
+  }
+
+  .principle__title {
+    margin-top: var(--space-2);
+    font-size: var(--text-lg);
+  }
+
+  .principle__body {
+    margin-top: var(--space-2);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import { site } from '../data/site';
+
+// Rendered at build time, so the year is baked into the HTML.
+const year = new Date().getFullYear();
+
+// Only the links that were actually filled in show up.
+const links = [
+  { href: site.links.github, label: 'GitHub' },
+  { href: site.links.linkedin, label: 'LinkedIn' },
+  { href: site.links.email ? `mailto:${site.links.email}` : '', label: 'Email' },
+].filter((link) => link.href !== '');
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <p class="footer__copy">
+      © {year} {site.author}
+    </p>
+
+    <ul class="footer__links">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+              rel={
+                link.href.startsWith('mailto:')
+                  ? undefined
+                  : 'noopener noreferrer'
+              }
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="footer__built">
+      以 <a href="https://astro.build" target="_blank" rel="noopener noreferrer"
+        >Astro</a
+      > 建置，部署於 GitHub Pages
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-block: var(--space-6);
+  }
+
+  /* Stacked in reading order on small screens; a single row once there is
+     room. Avoids the flex-order shuffling that put the links last on mobile. */
+  .footer__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--text-faint);
+  }
+
+  .footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer__links a {
+    display: inline-flex;
+    align-items: center;
+    /* Standalone links, so WCAG 2.2 AA (2.5.8) wants a 24px target. The
+       inline "Astro" credit below is exempt — it sits inside a sentence. */
+    min-height: 24px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.18s var(--ease);
+  }
+
+  .footer__links a:hover {
+    color: var(--accent);
+  }
+
+  .footer__built a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .footer__built a:hover {
+    color: var(--accent);
+  }
+
+  @media (min-width: 48rem) {
+    .footer__inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3) var(--space-5);
+    }
+  }
+</style>

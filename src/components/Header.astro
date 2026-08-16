@@ -1,0 +1,134 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import { site } from '../data/site';
+
+const { pathname } = Astro.url;
+const isHome = pathname === '/';
+
+const nav = [
+  { href: '/#projects', label: '專案' },
+  { href: '/#about', label: '關於' },
+];
+---
+
+<header class="header">
+  <div class="container header__inner">
+    <a class="brand" href="/" aria-label={`${site.name} — 回到首頁`}>
+      <span class="brand__mark" aria-hidden="true">◆</span>
+      <span class="brand__name">{site.name}</span>
+    </a>
+
+    <nav class="nav" aria-label="主要導覽">
+      {
+        nav.map((item) => (
+          <a class="nav__link" href={isHome ? item.href.slice(1) : item.href}>
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        class="nav__link nav__link--external"
+        href={site.links.github}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 17 17 7M9 7h8v8"></path>
+        </svg>
+      </a>
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--border);
+    /* Falls back to an opaque bar where backdrop-filter is unsupported. */
+    background: var(--bg);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .header {
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      backdrop-filter: blur(12px) saturate(180%);
+    }
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    height: 3.75rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+
+  .brand__mark {
+    color: var(--accent);
+    font-size: 0.7em;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .nav__link {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      color 0.18s var(--ease),
+      background-color 0.18s var(--ease);
+  }
+
+  .nav__link:hover {
+    color: var(--text);
+    background: var(--bg-subtle);
+  }
+
+  /* Always visible: on a portfolio the GitHub link is the point, so it
+     survives even when the section links are dropped on narrow screens. */
+  .nav__link--external {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+  }
+
+  .nav__link--external svg {
+    width: 0.8em;
+    height: 0.8em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The nav labels are secondary on small screens; the brand and the theme
+     toggle are what matter, so hide the links rather than build a burger. */
+  /* The in-page section links are the first thing to go when space is tight —
+     the same sections are reachable by scrolling. */
+  @media (max-width: 29.99rem) {
+    .nav__link:not(.nav__link--external) {
+      display: none;
+    }
+  }
+</style>

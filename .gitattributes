@@ -1,0 +1,13 @@
+# Normalise to LF in the repository and in the working tree. The build runs on
+# Linux in CI and on Windows locally; without this, line endings churn in diffs.
+* text=auto eol=lf
+
+# Binary assets — never touch these.
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff  binary
+*.woff2 binary
+
+# Generated: keep it out of diffs and language stats.
+package-lock.json -diff linguist-generated

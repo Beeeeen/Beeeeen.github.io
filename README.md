@@ -88,6 +88,25 @@ sitemap entry all appear — no other file needs touching.
 }
 ```
 
+## Analytics
+
+Off by default. `analytics.goatcounter` in [`src/data/site.ts`](src/data/site.ts)
+is an empty string, and while it stays empty **no script tag is emitted at all**
+— the build ships no JavaScript.
+
+To turn it on, create a free site at <https://www.goatcounter.com> (free for
+personal use) and put the subdomain code in that field. It costs 3.4 KB, sets no
+cookies, and honours Do Not Track, so it needs no consent banner.
+
+Google Analytics was considered and rejected on measurement: `gtag.js` is 149 KB
+gzipped, against 7 KB for this entire page. It would be the single largest thing
+on the site by a wide margin.
+
+## Custom domain
+
+See [`docs/custom-domain.md`](docs/custom-domain.md) — the `CNAME` file, the
+three places the origin is hard-coded, the DNS records, and enabling HTTPS.
+
 ## Regenerating the Open Graph card
 
 The share image is committed, so neither a normal build nor CI needs `sharp`. Only rerun

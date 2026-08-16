@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import { sortedProjects } from '../data/projects';
+import { focusAreas } from '../data/focus';
 import { site } from '../data/site';
 
 const structuredData = {
@@ -11,31 +12,25 @@ const structuredData = {
   url: site.url,
   jobTitle: site.role,
   sameAs: [site.links.github, site.links.linkedin].filter(Boolean),
-  knowsAbout: ['Go', 'Python', 'Swift', 'TypeScript', '自動化', '量化研究'],
+  knowsAbout: focusAreas.flatMap((area) => area.stack),
 };
-
-// Kept as JS strings, not inline markup: a newline + indent inside a template
-// collapses to a space, and between CJK characters that space is visible.
-const heroLede =
-  '從 Go 寫的全自動短影音產線、專門用來證偽策略的量化研究框架，到不連後端、推論全在裝置上跑的 iOS App。這裡放的是我真的動手做出來的東西 —— 附上每個專案的真實狀態，沒有行銷話術。';
-
-const projectsLede =
-  '三個仍在推進的專案，領域差很遠，但都是同一種做法：把一件重複的事拆開，寫成不需要我盯著的系統。';
 
 const principles = [
   {
-    title: '先想清楚怎麼證明自己錯了',
-    body: '寫程式之前先寫下判斷失敗的條件。Quant 整套流程就是這個原則的極端版本 —— 275 個策略被自己的系統否決，比找到 1 個能用的更值得寫出來。',
+    title: 'Decide how it could be wrong, first',
+    body: 'Before the code, the note that says what result would mean the idea does not work. Written afterwards, that note always somehow agrees with whatever was built.',
   },
   {
-    title: '會自己跑的才算做完',
-    body: '需要我每天手動點一次的東西，不算完成。ShipYard 的內容產線掛在排程上，從腳本到上架沒有人介入 —— 標準是我睡著它照常出片。',
+    title: 'Unattended, or unfinished',
+    body: 'If it needs me to click something every morning, it is a draft. Done means it runs on a schedule, recovers from its own failures, and only interrupts me when something is genuinely wrong.',
   },
   {
-    title: '狀態照實寫',
-    body: '這頁每張卡片都標了真實狀態：運行中、開發中、暫停投入。沒上架的就寫沒上架。把「開發中」寫成「已上線」省下的三秒，會在第一個追問時全部還回去。',
+    title: 'Fewer moving parts last longer',
+    body: 'Every dependency is a thing that can break while I am not looking. This site is the small version of that argument: it ships zero runtime JavaScript, so there is no framework in it to go out of support.',
   },
 ];
+
+const hasProjects = sortedProjects.length > 0;
 ---
 
 <BaseLayout
@@ -47,18 +42,21 @@ const principles = [
     <div class="container hero__inner">
       <p class="eyebrow">
         <span class="pulse" aria-hidden="true"></span>
-        專案作品集
+        {site.role}
       </p>
 
-      <h1 class="hero__title">
-        一個人，把想法做成<br />會自己運轉的系統。
-      </h1>
+      <h1 class="hero__title">I build systems<br />that run themselves.</h1>
 
-      <p class="hero__lede">{heroLede}</p>
+      <p class="hero__lede">
+        Automation pipelines, quantitative research infrastructure, and
+        on-device AI applications — in Go, Python, and Swift. Mostly solo, and
+        mostly the kind of work that is judged by whether it still runs
+        correctly six months later.
+      </p>
 
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#projects">
-          看專案
+        <a class="btn btn--primary" href="#focus">
+          What I work on
           <svg viewBox="0 0 24 24" aria-hidden="true"
             ><path d="M12 5v14M6 13l6 6 6-6"></path></svg
           >
@@ -75,22 +73,71 @@ const principles = [
     </div>
   </section>
 
-  <section class="section" id="projects">
+  <section class="section" id="focus">
     <div class="container">
-      <p class="eyebrow">Projects</p>
-      <h2 class="section-title">我做過的東西</h2>
-      <p class="section-lede">{projectsLede}</p>
+      <p class="eyebrow">Focus</p>
+      <h2 class="section-title">What I work on</h2>
+      <p class="section-lede">
+        Three areas, further apart than they look. Each one is really the same
+        exercise: take something repetitive and error-prone, and turn it into a
+        system that does not need supervising.
+      </p>
 
-      <div class="grid">
-        {sortedProjects.map((project) => <ProjectCard project={project} />)}
-      </div>
+      <ul class="focus">
+        {
+          focusAreas.map((area) => (
+            <li class="area">
+              <h3 class="area__title">{area.title}</h3>
+              <p class="area__summary">{area.summary}</p>
+              <p class="area__detail">{area.detail}</p>
+              <ul class="area__stack">
+                {area.stack.map((tech) => (
+                  <li class="tag">{tech}</li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
-  <section class="section section--alt" id="about">
+  <section class="section section--alt" id="work">
+    <div class="container">
+      <p class="eyebrow">Work</p>
+      <h2 class="section-title">Selected work</h2>
+
+      {
+        hasProjects ? (
+          <div class="grid">
+            {sortedProjects.map((project) => (
+              <ProjectCard project={project} />
+            ))}
+          </div>
+        ) : (
+          <div class="empty">
+            <p class="empty__lede">
+              Everything I am currently building lives in private repositories,
+              so there is nothing here I can link to yet.
+            </p>
+            <p class="empty__note">
+              Rather than describe work you cannot inspect, I would rather show
+              you nothing and talk about it directly. Public releases will be
+              listed here as they happen.
+            </p>
+            <a class="btn btn--ghost" href={`mailto:${site.links.email}`}>
+              Ask me about it
+            </a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section" id="approach">
     <div class="container">
       <p class="eyebrow">Approach</p>
-      <h2 class="section-title">我怎麼做事</h2>
+      <h2 class="section-title">How I work</h2>
 
       <ol class="principles">
         {
@@ -176,7 +223,7 @@ const principles = [
   .hero__lede {
     margin-top: var(--space-5);
     margin-inline: auto;
-    max-width: 40ch;
+    max-width: 46ch;
     color: var(--text-muted);
     font-size: var(--text-lg);
   }
@@ -199,6 +246,53 @@ const principles = [
     stroke-linejoin: round;
   }
 
+  .focus {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-4);
+    margin: var(--space-6) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .area__title {
+    font-size: var(--text-lg);
+    /* Reserve two lines so the summary line below starts at the same height in
+       all three cards, whether or not the title wraps. line-height is 1.15. */
+    min-height: 2.3em;
+  }
+
+  .area__summary {
+    color: var(--accent);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .area__detail {
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+  }
+
+  .area__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    /* Pins the tag row to the bottom so it lines up across all three cards. */
+    margin: auto 0 0;
+    padding: var(--space-4) 0 0;
+    list-style: none;
+  }
+
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -206,8 +300,27 @@ const principles = [
     margin-top: var(--space-6);
   }
 
+  .empty {
+    max-width: 52ch;
+    margin-top: var(--space-5);
+  }
+
+  .empty__lede {
+    color: var(--text);
+    font-size: var(--text-lg);
+  }
+
+  .empty__note {
+    margin-top: var(--space-3);
+    color: var(--text-muted);
+  }
+
+  .empty .btn {
+    margin-top: var(--space-5);
+  }
+
   .section--alt {
-    border-top: 1px solid var(--border);
+    border-block: 1px solid var(--border);
     background: var(--bg-subtle);
   }
 
@@ -218,7 +331,6 @@ const principles = [
     margin: var(--space-6) 0 0;
     padding: 0;
     list-style: none;
-    counter-reset: principle;
   }
 
   .principle__num {

@@ -23,19 +23,19 @@
   <rect x="84" y="150" width="300" height="2" fill="url(#rule)"/>
 
   <text x="84" y="286" font-family="Segoe UI, Helvetica, Arial, sans-serif"
-        font-size="76" font-weight="700" fill="#f2f2f5" letter-spacing="-3">Projects that run</text>
+        font-size="76" font-weight="700" fill="#f2f2f5" letter-spacing="-3">I build systems</text>
   <text x="84" y="372" font-family="Segoe UI, Helvetica, Arial, sans-serif"
-        font-size="76" font-weight="700" fill="#f2f2f5" letter-spacing="-3">themselves.</text>
+        font-size="76" font-weight="700" fill="#f2f2f5" letter-spacing="-3">that run themselves.</text>
 
   <text x="84" y="436" font-family="Segoe UI, Helvetica, Arial, sans-serif"
         font-size="27" fill="#a1a1ae" letter-spacing="-0.3">Automation, quantitative research, and on-device AI.</text>
 
   <g font-family="Consolas, Menlo, monospace" font-size="21" fill="#6e6e7b">
-    <text x="84" y="536">ShipYard</text>
-    <text x="232" y="536" fill="#35353f">/</text>
-    <text x="262" y="536">Quant</text>
-    <text x="366" y="536" fill="#35353f">/</text>
-    <text x="396" y="536">NovaCraft Studios</text>
+    <text x="84" y="536">Go</text>
+    <text x="132" y="536" fill="#35353f">/</text>
+    <text x="162" y="536">Python</text>
+    <text x="258" y="536" fill="#35353f">/</text>
+    <text x="288" y="536">Swift</text>
   </g>
 
   <text x="1116" y="536" text-anchor="end" font-family="Consolas, Menlo, monospace"

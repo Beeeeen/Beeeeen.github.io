@@ -6,19 +6,20 @@ const { pathname } = Astro.url;
 const isHome = pathname === '/';
 
 const nav = [
-  { href: '/#projects', label: '專案' },
-  { href: '/#about', label: '關於' },
+  { href: '/#focus', label: 'Focus' },
+  { href: '/#work', label: 'Work' },
+  { href: '/#approach', label: 'Approach' },
 ];
 ---
 
 <header class="header">
   <div class="container header__inner">
-    <a class="brand" href="/" aria-label={`${site.name} — 回到首頁`}>
+    <a class="brand" href="/" aria-label={`${site.name} — back to home`}>
       <span class="brand__mark" aria-hidden="true">◆</span>
       <span class="brand__name">{site.name}</span>
     </a>
 
-    <nav class="nav" aria-label="主要導覽">
+    <nav class="nav" aria-label="Primary">
       {
         nav.map((item) => (
           <a class="nav__link" href={isHome ? item.href.slice(1) : item.href}>
@@ -125,8 +126,9 @@ const nav = [
   /* The nav labels are secondary on small screens; the brand and the theme
      toggle are what matter, so hide the links rather than build a burger. */
   /* The in-page section links are the first thing to go when space is tight —
-     the same sections are reachable by scrolling. */
-  @media (max-width: 29.99rem) {
+     the same sections are reachable by scrolling. Three labels plus GitHub
+     plus the toggle need roughly 44rem before they stop crowding the brand. */
+  @media (max-width: 43.99rem) {
     .nav__link:not(.nav__link--external) {
       display: none;
     }

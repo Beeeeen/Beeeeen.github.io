@@ -1,8 +1,8 @@
 /**
  * Site-wide identity and contact details.
  *
- * This is the one file to edit when your name, tagline, or links change —
- * every page, the SEO metadata, and the JSON-LD read from here.
+ * This is the one file to edit when your name, role, or links change — every
+ * page, the SEO metadata, and the JSON-LD read from here.
  */
 
 export const site = {
@@ -12,15 +12,18 @@ export const site = {
   /** Used for the JSON-LD `Person` and the `author` meta tag. */
   author: 'Ben',
 
-  /** One line, under 60 characters. This is the hero subtitle. */
-  role: '軟體工程師',
+  /** One line, under 60 characters. Sits under the hero headline. */
+  role: 'Software Engineer',
 
   /**
    * The home page meta description. Aim for 80–155 characters — this is the
    * grey text Google shows under your link.
+   *
+   * Deliberately describes capabilities, not projects: the work itself lives
+   * in private repositories and none of it belongs on a public page.
    */
   description:
-    'Ben 的專案作品集。全自動短影音產線、量化策略證偽系統、純裝置端 AI 的 iOS App —— 收錄我實際做出來的軟體專案，並標註每個專案的真實狀態。',
+    'Ben — software engineer. I build automation pipelines, quantitative research infrastructure, and on-device AI applications in Go, Python, and Swift.',
 
   /** The canonical origin. Must match `site` in astro.config.mjs. */
   url: 'https://beeeeen.github.io',

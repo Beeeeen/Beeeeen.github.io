@@ -43,11 +43,11 @@ const structuredData = {
   <article>
     <header class="head">
       <div class="container head__inner">
-        <a class="back" href="/#projects">
+        <a class="back" href="/#work">
           <svg viewBox="0 0 24 24" aria-hidden="true"
             ><path d="M19 12H5M11 18l-6-6 6-6"></path></svg
           >
-          回到所有專案
+          Back to all work
         </a>
 
         <div class="head__title-row">
@@ -81,7 +81,7 @@ const structuredData = {
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  原始碼
+                  Source
                 </a>
               )}
             </div>
@@ -101,7 +101,7 @@ const structuredData = {
 
       <aside class="body__aside">
         <div class="panel">
-          <h2 class="panel__title">關鍵數字</h2>
+          <h2 class="panel__title">Key numbers</h2>
           <dl class="facts">
             {
               project.metrics.map((metric) => (
@@ -115,28 +115,28 @@ const structuredData = {
         </div>
 
         <div class="panel">
-          <h2 class="panel__title">技術棧</h2>
+          <h2 class="panel__title">Stack</h2>
           <ul class="stack">
             {project.stack.map((tech) => <li class="tag">{tech}</li>)}
           </ul>
         </div>
 
         <div class="panel">
-          <h2 class="panel__title">狀態</h2>
+          <h2 class="panel__title">Status</h2>
           <dl class="facts">
             <div class="fact">
-              <dt>目前</dt>
+              <dt>Current</dt>
               <dd>{statusLabel[project.status]}</dd>
             </div>
             <div class="fact">
-              <dt>期間</dt>
+              <dt>Period</dt>
               <dd>{project.period}</dd>
             </div>
             {
               !project.repo && (
                 <div class="fact">
-                  <dt>原始碼</dt>
-                  <dd class="fact__muted">私有</dd>
+                  <dt>Source</dt>
+                  <dd class="fact__muted">Private</dd>
                 </div>
               )
             }
@@ -145,10 +145,10 @@ const structuredData = {
       </aside>
     </div>
 
-    <nav class="next" aria-label="下一個專案">
+    <nav class="next" aria-label="Next project">
       <div class="container">
         <a class="next__link" href={`/projects/${next.slug}/`}>
-          <span class="next__label">下一個專案</span>
+          <span class="next__label">Next project</span>
           <span class="next__name">
             {next.name}
             <svg viewBox="0 0 24 24" aria-hidden="true"

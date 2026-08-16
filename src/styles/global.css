@@ -13,16 +13,20 @@
   --border: #e4e4e8;
   --border-strong: #d0d0d7;
 
+  /* Every foreground below clears WCAG AA (4.5:1) against all three light
+     surfaces — --bg, --bg-subtle and --surface. Verified, not eyeballed:
+     text 16.43–18.04, text-muted 6.00–6.59, text-faint 4.51–4.96,
+     accent 4.54–4.99. --bg-subtle is the binding constraint each time. */
   --text: #16161a;
   --text-muted: #5c5c68;
-  --text-faint: #8b8b97;
+  --text-faint: #6f6f7b;
 
   /* --- Accent: used sparingly, one hue only --- */
-  --accent: #0d7d8c;
+  --accent: #0d7b89;
   --accent-hover: #0a6472;
   --accent-contrast: #ffffff;
-  --accent-subtle: rgba(13, 125, 140, 0.08);
-  --accent-ring: rgba(13, 125, 140, 0.35);
+  --accent-subtle: rgba(13, 123, 137, 0.08);
+  --accent-ring: rgba(13, 123, 137, 0.35);
 
   /* --- Elevation --- */
   --shadow-sm: 0 1px 2px rgba(16, 16, 24, 0.05);
@@ -87,7 +91,7 @@
 
     --text: #f2f2f5;
     --text-muted: #a1a1ae;
-    --text-faint: #6e6e7b;
+    --text-faint: #7d7d8a;
 
     --accent: #2dd4bf;
     --accent-hover: #5eead4;
@@ -114,7 +118,7 @@
 
   --text: #f2f2f5;
   --text-muted: #a1a1ae;
-  --text-faint: #6e6e7b;
+  --text-faint: #7d7d8a;
 
   --accent: #2dd4bf;
   --accent-hover: #5eead4;

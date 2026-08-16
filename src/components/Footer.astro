@@ -89,13 +89,19 @@ const links = [
     color: var(--accent);
   }
 
+  /* This link sits inside a sentence, so colour alone is not enough to mark it
+     as a link (WCAG 1.4.1). It keeps a permanent underline; the standalone
+     links in the row above do not need one. */
   .footer__built a {
     color: var(--text-muted);
-    text-decoration: none;
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.2em;
   }
 
   .footer__built a:hover {
     color: var(--accent);
+    text-decoration-color: currentColor;
   }
 
   @media (min-width: 48rem) {

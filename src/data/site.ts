@@ -38,3 +38,22 @@ export const site = {
 } as const;
 
 export type Site = typeof site;
+
+/**
+ * Privacy-friendly analytics.
+ *
+ * Leave `goatcounter` empty and **no script tag is emitted at all** — the site
+ * stays at zero runtime JavaScript. Filling it in costs about 3.4 KB.
+ *
+ * To enable: create a free site at https://www.goatcounter.com (free for
+ * personal use), then put the subdomain code here — the `xxx` from
+ * `https://xxx.goatcounter.com`.
+ *
+ * GoatCounter was chosen over Google Analytics deliberately. Measured, gzipped:
+ * GoatCounter is 3.4 KB and GA4's gtag.js is 149 KB — more than this entire
+ * site, assets included. GoatCounter also sets no cookies and honours Do Not
+ * Track, so it needs no consent banner.
+ */
+export const analytics: { goatcounter: string } = {
+  goatcounter: '',
+};

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
+import { site, analytics } from '../data/site';
 
 interface Props {
   title: string;
@@ -97,5 +97,19 @@ const fullTitle = isHome ? title : `${title} — ${site.name}`;
       <slot />
     </main>
     <Footer />
+
+    {
+      /* Nothing is emitted unless a GoatCounter code is configured, so the
+         default build genuinely ships no JavaScript. Last in <body> and async,
+         so it can never block rendering. */
+      analytics.goatcounter && (
+        <script
+          is:inline
+          data-goatcounter={`https://${analytics.goatcounter}.goatcounter.com/count`}
+          async
+          src="https://gc.zgo.at/count.js"
+        />
+      )
+    }
   </body>
 </html>

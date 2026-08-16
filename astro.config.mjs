@@ -9,8 +9,12 @@ export default defineConfig({
   site: 'https://beeeeen.github.io',
   integrations: [sitemap()],
   build: {
-    // Emit /projects/quant/index.html so URLs stay extension-less.
+    // Emit /projects/<slug>/index.html so URLs stay extension-less.
     format: 'directory',
+    // The whole stylesheet is ~4 KB gzipped. Inlining it removes two
+    // render-blocking round-trips, which beats cross-page caching on a site
+    // this small. Revisit if the CSS grows past roughly 15 KB gzipped.
+    inlineStylesheets: 'always',
   },
   compressHTML: true,
 });

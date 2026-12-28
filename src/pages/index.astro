@@ -48,15 +48,16 @@ const hasProjects = sortedProjects.length > 0;
       <h1 class="hero__title">I build systems<br />that run themselves.</h1>
 
       <p class="hero__lede">
-        Automation pipelines, quantitative research infrastructure, and
-        on-device AI applications — in Go, Python, and Swift. Mostly solo, and
+        Developer tools, automation pipelines, quantitative research
+        infrastructure, and on-device AI applications — in TypeScript, Go,
+        Python, and Swift. Mostly solo, and
         mostly the kind of work that is judged by whether it still runs
         correctly six months later.
       </p>
 
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#focus">
-          What I work on
+        <a class="btn btn--primary" href="#work">
+          Selected work
           <svg viewBox="0 0 24 24" aria-hidden="true"
             ><path d="M12 5v14M6 13l6 6 6-6"></path></svg
           >
@@ -78,7 +79,7 @@ const hasProjects = sortedProjects.length > 0;
       <p class="eyebrow">Focus</p>
       <h2 class="section-title">What I work on</h2>
       <p class="section-lede">
-        Three areas, further apart than they look. Each one is really the same
+        Four areas, further apart than they look. Each one is really the same
         exercise: take something repetitive and error-prone, and turn it into a
         system that does not need supervising.
       </p>
@@ -106,6 +107,14 @@ const hasProjects = sortedProjects.length > 0;
     <div class="container">
       <p class="eyebrow">Work</p>
       <h2 class="section-title">Selected work</h2>
+      {
+        hasProjects && (
+          <p class="section-lede">
+            Public projects, all open source. The rest of my work is in private
+            repositories.
+          </p>
+        )
+      }
 
       {
         hasProjects ? (
@@ -117,13 +126,10 @@ const hasProjects = sortedProjects.length > 0;
         ) : (
           <div class="empty">
             <p class="empty__lede">
-              Everything I am currently building lives in private repositories,
-              so there is nothing here I can link to yet.
+              There are no public projects to show right now.
             </p>
             <p class="empty__note">
-              Rather than describe work you cannot inspect, I would rather show
-              you nothing and talk about it directly. Public releases will be
-              listed here as they happen.
+              Public releases will be listed here as they happen.
             </p>
             <a class="btn btn--ghost" href={`mailto:${site.links.email}`}>
               Ask me about it
@@ -248,7 +254,8 @@ const hasProjects = sortedProjects.length > 0;
 
   .focus {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    /* Four areas: two by two on a wide screen, never three and one. */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
     gap: var(--space-4);
     margin: var(--space-6) 0 0;
     padding: 0;

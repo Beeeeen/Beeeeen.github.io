@@ -19,11 +19,10 @@ export const site = {
    * The home page meta description. Aim for 80–155 characters — this is the
    * grey text Google shows under your link.
    *
-   * Deliberately describes capabilities, not projects: the work itself lives
-   * in private repositories and none of it belongs on a public page.
+   * Describes capabilities, not projects. Public projects are in projects.ts.
    */
   description:
-    'Ben — software engineer. I build automation pipelines, quantitative research infrastructure, and on-device AI applications in Go, Python, and Swift.',
+    'Ben — software engineer. I build developer tools, automation pipelines, research systems and on-device AI apps in TypeScript, Go, Python and Swift.',
 
   /** The canonical origin. Must match `site` in astro.config.mjs. */
   url: 'https://beeeeen.github.io',

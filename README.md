@@ -27,7 +27,7 @@ src/
 ├── data/
 │   ├── site.ts          # name, role, links — edit here to change identity
 │   ├── focus.ts         # the "what I work on" capability areas
-│   └── projects.ts      # public project showcase (currently empty, by design)
+│   └── projects.ts      # public project showcase
 ├── layouts/
 │   └── BaseLayout.astro # <head>, SEO meta, Open Graph, JSON-LD, theme script
 ├── components/
@@ -49,14 +49,12 @@ public/                  # copied verbatim to the site root
 design/                  # source SVG and script for the Open Graph card
 ```
 
-## Why the project list is empty
+## What goes in the project list
 
-[`src/data/projects.ts`](src/data/projects.ts) exports an empty array, and the site
-renders correctly that way — the Work section shows a short note instead of a card grid,
-and no project pages are generated.
+[`src/data/projects.ts`](src/data/projects.ts) lists public work only. If it is empty, the
+Work section shows a short note instead of a card grid and no project pages are generated.
 
-This is deliberate. The work is in private repositories, and a public page is the wrong
-place for private material. An entry gets added only when all three hold:
+An entry gets added only when all three hold:
 
 1. **The repository is public.** A card that links nowhere is fine. A card that links to
    a 404 is worse than no card.

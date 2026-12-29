@@ -137,6 +137,14 @@ const hasProjects = sortedProjects.length > 0;
           </div>
         )
       }
+
+      <a class="guide" href="/guides/mcp-server-not-connecting/">
+        <span class="eyebrow">Guide</span>
+        <span class="guide__title">MCP server not connecting?</span>
+        <span class="guide__summary">
+          What the common errors mean, and how to fix each one.
+        </span>
+      </a>
     </div>
   </section>
 
@@ -298,6 +306,31 @@ const hasProjects = sortedProjects.length > 0;
     margin: auto 0 0;
     padding: var(--space-4) 0 0;
     list-style: none;
+  }
+
+  .guide {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-4);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    transition: border-color 0.18s var(--ease);
+  }
+
+  .guide:hover {
+    border-color: var(--accent);
+  }
+
+  .guide__title {
+    font-size: var(--text-lg);
+    font-weight: 650;
+  }
+
+  .guide__summary {
+    color: var(--text-muted);
   }
 
   .grid {

@@ -1,0 +1,359 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+
+const title = 'MCP server not connecting? Find the error, then fix it';
+const description =
+  'What “spawn npx ENOENT”, “MCP error -32000: Connection closed”, “Request timed out” and “Unexpected token” mean, and how to fix each one.';
+
+const symptoms = [
+  { error: 'spawn npx ENOENT', means: 'The app cannot find the command', href: '#enoent' },
+  { error: 'MCP error -32000: Connection closed', means: 'The server quit', href: '#closed' },
+  { error: 'MCP error -32001: Request timed out', means: 'The server runs but never answers', href: '#timeout' },
+  { error: `Unexpected token 'S', "Server run"... is not valid JSON`, means: 'The server prints logs where only MCP messages belong', href: '#stdout' },
+  { error: `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`, means: 'The URL is a web page, not an MCP server', href: '#remote' },
+  { error: '401, 403 or 404', means: 'Wrong credentials or wrong address', href: '#remote' },
+  { error: 'The server is missing from the list', means: 'The config file was not read', href: '#config' },
+];
+
+const code = {
+  findMac: 'which npx',
+  findWin: 'where.exe npx',
+  absolute: `{
+  "mcpServers": {
+    "files": {
+      "command": "/opt/homebrew/bin/npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/me/data"],
+      "env": { "PATH": "/opt/homebrew/bin:/usr/bin:/bin" }
+    }
+  }
+}`,
+  wrongArgs: `"command": "npx -y some-server"`,
+  rightArgs: `"command": "npx",
+"args": ["-y", "some-server"]`,
+  run: 'npx -y some-server',
+  timeout: 'MCP_TIMEOUT=60000 claude',
+  timeoutWin: `$env:MCP_TIMEOUT = "60000"; claude`,
+  logs: `// Wrong: goes to stdout and corrupts the connection
+console.log("Server running");
+
+// Right: goes to stderr
+console.error("Server running");`,
+  logsPy: `import sys
+print("Server running", file=sys.stderr)`,
+  header: `"headers": { "Authorization": "Bearer YOUR_TOKEN" }`,
+  winPath: `"args": ["C:\\\\Users\\\\me\\\\data"]`,
+  wtf: 'npx mcp-wtf',
+  wtfOut: `DEAD  node fixtures/instant-exit-server.js
+      x The server exited immediately (code 1) without
+        completing the MCP handshake.
+        fix: Its own error output is below -- that is the actual reason.
+        fatal: DATABASE_URL is not set`,
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  url: new URL('/guides/mcp-server-not-connecting/', site.url).href,
+  author: { '@type': 'Person', name: site.author, url: site.url },
+};
+---
+
+<BaseLayout title={title} description={description} structuredData={structuredData}>
+  <article class="container guide">
+    <header>
+      <p class="eyebrow">Guide</p>
+      <h1>{title}</h1>
+      <p class="lede">
+        “Server failed” does not tell you much. The real reason is usually in a log. Find your error
+        below and go straight to the fix.
+      </p>
+    </header>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Errors and what they mean">
+      <table>
+        <thead><tr><th scope="col">What you see</th><th scope="col">What it means</th></tr></thead>
+        <tbody>
+          {symptoms.map((s) => (
+            <tr>
+              <td><code>{s.error}</code></td>
+              <td><a href={s.href}>{s.means}</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="logs">First, find the real error</h2>
+    <ul>
+      <li>
+        <strong>Claude Desktop:</strong> open <code>~/Library/Logs/Claude</code> on macOS,
+        <code>%APPDATA%\Claude\logs</code> on Windows or <code>~/.config/Claude/logs</code> on Linux.
+        Read <code>mcp-server-NAME.log</code>, which holds what the server itself printed.
+      </li>
+      <li>
+        <strong>Claude Code:</strong> run <code>claude mcp list</code>. It shows the status of each
+        server and the reason for a failure.
+      </li>
+      <li>
+        <strong>VS Code:</strong> run <strong>MCP: List Servers</strong> from the Command Palette,
+        pick the server, then choose <strong>Show Output</strong>.
+      </li>
+      <li>
+        <strong>Cursor:</strong> open the Output panel and choose <strong>MCP Logs</strong> from the
+        dropdown.
+      </li>
+    </ul>
+    <p>
+      You can also copy the <code>command</code> and <code>args</code> from your config and run them
+      in a terminal. A healthy local server starts and then waits quietly. If it prints an error and
+      exits, that error is your answer.
+    </p>
+
+    <h2 id="enoent"><code>spawn npx ENOENT</code></h2>
+    <p>
+      The app tried to start <code>npx</code> and could not find it. The same error appears with
+      <code>uvx</code>, <code>node</code>, <code>python</code> or <code>docker</code>.
+    </p>
+    <h3>It works in your terminal but not in the app</h3>
+    <p>
+      Your terminal loads your shell profile, which is where tools like nvm add Node to the
+      <code>PATH</code>. An app opened from the Dock or Start menu may not see those changes. Find the
+      full path:
+    </p>
+    <pre><code set:text={`# macOS and Linux\n${code.findMac}\n\n# Windows\n${code.findWin}`} /></pre>
+    <p>
+      Then use it as the <code>command</code>. Add its folder to <code>PATH</code> as well, because
+      <code>npx</code> needs to find <code>node</code>:
+    </p>
+    <pre><code set:text={code.absolute} /></pre>
+    <p>On Windows, choose the result that ends in <code>npx.cmd</code>.</p>
+    <h3>The arguments are inside the command</h3>
+    <p>
+      If the error reads <code>spawn npx -y some-server ENOENT</code>, the app is looking for a
+      program with that whole name. Split it:
+    </p>
+    <pre><code set:text={`// Wrong\n${code.wrongArgs}\n\n// Right\n${code.rightArgs}`} /></pre>
+
+    <h2 id="closed"><code>MCP error -32000: Connection closed</code></h2>
+    <p>
+      The connection ended before the server replied, usually because the server crashed on startup.
+      The code itself does not say why, so look at the server’s own output. Common reasons:
+    </p>
+    <ul>
+      <li>
+        <strong>A missing setting.</strong> Local servers receive only some of your environment
+        variables. Anything the server needs, such as an API key, belongs in the <code>env</code>
+        block of its config.
+      </li>
+      <li>
+        <strong><code>Cannot find module</code>.</strong> The server’s dependencies are not installed,
+        or it was never built. Run its install and build steps.
+      </li>
+      <li>
+        <strong><code>404 Not Found</code> from npm.</strong> The package name is misspelled or no
+        longer published.
+      </li>
+      <li>
+        <strong>A relative path.</strong> The app may start the server from a different folder. Use
+        absolute paths everywhere.
+      </li>
+    </ul>
+
+    <h2 id="timeout"><code>MCP error -32001: Request timed out</code></h2>
+    <p>The server started, but no answer came back in time. There are three usual causes.</p>
+    <ul>
+      <li>
+        <strong>The first download is slow.</strong> <code>npx</code> and <code>uvx</code> fetch the
+        package the first time. Run the command once in a terminal, then reconnect.
+      </li>
+      <li>
+        <strong>It is an HTTP server.</strong> If it prints something like
+        <code>Listening on port 3000</code>, it is not waiting for messages from the app. Start it
+        yourself, and put its address in <code>url</code> instead of using <code>command</code>.
+      </li>
+      <li>
+        <strong>It is the wrong file.</strong> The command runs a script that is not the MCP server.
+      </li>
+    </ul>
+    <p>
+      If the server is simply slow, Claude Code lets you raise its 30-second startup limit:
+    </p>
+    <pre><code set:text={`# macOS and Linux\n${code.timeout}\n\n# Windows PowerShell\n${code.timeoutWin}`} /></pre>
+
+    <h2 id="stdout"><code>Unexpected token … is not valid JSON</code></h2>
+    <p>
+      A local server talks to the app through standard output, and the{' '}
+      <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports">MCP specification</a>
+      allows nothing there except MCP messages. One stray log line breaks that rule. Some apps ignore
+      it and others disconnect, so this can look random.
+    </p>
+    <p>
+      The error quotes the start of the stray text. <code>"Server run"...</code> means the server
+      printed something like “Server running”. If the server is yours, send logs to standard error:
+    </p>
+    <pre><code set:text={code.logs} /></pre>
+    <pre><code set:text={code.logsPy} /></pre>
+    <p>
+      If it is not yours, look for a quiet or log-level setting, and report it to the author.
+    </p>
+
+    <h2 id="remote">Remote servers: HTML, 401, 403 and 404</h2>
+    <ul>
+      <li>
+        <strong><code>Unexpected token '&lt;'</code>:</strong> the address returned a web page. You
+        probably have the documentation or login page. Look for the endpoint in the server’s docs; it
+        often ends in <code>/mcp</code> or <code>/sse</code>.
+      </li>
+      <li>
+        <strong>401:</strong> the server wants you to sign in. Use your app’s sign-in option if it has
+        one, or add the token the server’s docs describe: <code>{code.header}</code>
+      </li>
+      <li>
+        <strong>403:</strong> the server understood the request but refused it. Check that the account
+        or token has access.
+      </li>
+      <li>
+        <strong>404:</strong> the site exists, but there is no MCP server at that path.
+      </li>
+    </ul>
+
+    <h2 id="config">The server does not appear at all</h2>
+    <ul>
+      <li>
+        <strong>Invalid JSON.</strong> Look for a trailing comma, a comment or a missing quote.
+      </li>
+      <li>
+        <strong>Windows paths.</strong> A single backslash is not valid in JSON. Double it:
+        <code>{code.winPath}</code>
+      </li>
+      <li>
+        <strong>The wrong top-level key.</strong> Claude Desktop, Claude Code and Cursor use
+        <code>mcpServers</code>. VS Code’s <code>mcp.json</code> uses <code>servers</code>.
+      </li>
+      <li>
+        <strong>The app is still running.</strong> Closing the window may not quit it. Quit Claude
+        Desktop completely and open it again.
+      </li>
+    </ul>
+
+    <section class="tool" aria-labelledby="tool-title">
+      <h2 id="tool-title">Or check them all with one command</h2>
+      <p>
+        I built <a href="https://github.com/Beeeeen/mcp-wtf">mcp-wtf</a>, a free and open-source tool
+        that does these checks for you. It finds your MCP configs, starts each server, and tells you
+        what broke. It needs Node 18 or later.
+      </p>
+      <pre><code set:text={code.wtf} /></pre>
+      <p>For a server that quits on startup, it shows the line that matters:</p>
+      <pre><code set:text={code.wtfOut} /></pre>
+      <p>
+        It runs with your terminal’s <code>PATH</code>. If it says a server is fine but your app still
+        reports <code>ENOENT</code>, run <code>npx mcp-wtf --logs</code> to read the app’s own logs, and use the{' '}
+        <a href="#enoent">full path fix</a> above.
+      </p>
+      <p>
+        It starts the servers in your config, so only run it on configs you trust. If your error is
+        not covered here, <a href="https://github.com/Beeeeen/mcp-wtf/issues">open an issue</a> with
+        the message, and remove any keys first.
+      </p>
+    </section>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li><a href="https://modelcontextprotocol.io/docs/tools/debugging">MCP debugging guide</a></li>
+      <li><a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">Connecting local servers to Claude Desktop</a></li>
+      <li><a href="https://code.claude.com/docs/en/mcp">MCP in Claude Code</a></li>
+      <li><a href="https://cursor.com/docs/mcp">MCP in Cursor</a></li>
+      <li><a href="https://code.visualstudio.com/docs/agents/run/manage-mcp-servers">Managing MCP servers in VS Code</a></li>
+    </ul>
+  </article>
+</BaseLayout>
+
+<style>
+  .guide {
+    max-width: var(--container-narrow);
+    padding-block: var(--space-7) var(--space-8);
+  }
+  h1 {
+    margin-top: var(--space-3);
+    font-size: var(--text-2xl);
+  }
+  .lede {
+    margin-block: var(--space-4) var(--space-6);
+    color: var(--text-muted);
+    font-size: var(--text-lg);
+  }
+  h2 {
+    margin-top: var(--space-7);
+    font-size: var(--text-xl);
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    margin-top: var(--space-5);
+    font-size: var(--text-lg);
+  }
+  .guide p:not(.lede, .eyebrow),
+  .guide ul,
+  .guide pre {
+    margin-top: var(--space-4);
+  }
+  .guide ul {
+    padding-left: 1.25rem;
+  }
+  .guide li + li {
+    margin-top: var(--space-3);
+  }
+  .guide a {
+    color: var(--accent);
+  }
+  .guide code {
+    overflow-wrap: anywhere;
+  }
+  pre {
+    padding: var(--space-4);
+    overflow-x: auto;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    line-height: 1.55;
+  }
+  pre code {
+    font-size: 1em;
+    overflow-wrap: normal;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  th,
+  td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--bg-subtle);
+  }
+  tbody tr {
+    border-top: 1px solid var(--border);
+  }
+  .tool {
+    margin-top: var(--space-7);
+    padding: var(--space-5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .tool h2 {
+    margin-top: 0;
+  }
+</style>

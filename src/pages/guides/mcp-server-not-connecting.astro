@@ -9,6 +9,7 @@ const description =
 const symptoms = [
   { error: 'spawn npx ENOENT', means: 'The app cannot find the command', href: '#enoent' },
   { error: 'MCP error -32000: Connection closed', means: 'The server quit', href: '#closed' },
+  { error: `No module named 'mcp.server.fastmcp'`, means: 'A Python server got the wrong version of its MCP package', href: '#python-mcp-2' },
   { error: 'MCP error -32001: Request timed out', means: 'The server runs but never answers', href: '#timeout' },
   { error: `Unexpected token 'S', "Server run"... is not valid JSON`, means: 'The server prints logs where only MCP messages belong', href: '#stdout' },
   { error: `Unexpected token '<', "<!DOCTYPE "... is not valid JSON`, means: 'The URL is a web page, not an MCP server', href: '#remote' },
@@ -32,6 +33,9 @@ const code = {
   rightArgs: `"command": "npx",
 "args": ["-y", "some-server"]`,
   run: 'npx -y some-server',
+  pinPip: 'python -m pip install "mcp>=1.2,<2"',
+  pinUvx: `"command": "uvx",
+"args": ["--with", "mcp>=1.2,<2", "some-server"]`,
   timeout: 'MCP_TIMEOUT=60000 claude',
   timeoutWin: `$env:MCP_TIMEOUT = "60000"; claude`,
   logs: `// Wrong: goes to stdout and corrupts the connection
@@ -162,6 +166,28 @@ const structuredData = {
       </li>
     </ul>
 
+    <h3 id="python-mcp-2"><code>No module named 'mcp.server.fastmcp'</code></h3>
+    <p>
+      This one looks like a missing package, but the package is there. It is the wrong version. Version
+      2 of Python’s <code>mcp</code> package came out in July 2026 and renamed or removed parts of
+      version 1. A server written for version 1 that does not set an upper limit now gets version 2 on
+      a fresh install, and crashes. These errors have the same cause:
+    </p>
+    <ul>
+      <li><code>'Server' object has no attribute 'list_tools'</code></li>
+      <li><code>cannot import name 'McpError' from 'mcp'</code></li>
+    </ul>
+    <p>
+      If you only use the server, install version 1. Use the same Python that your config starts:
+    </p>
+    <pre><code set:text={code.pinPip} /></pre>
+    <p>If your config starts it with <code>uvx</code>, add the limit to <code>args</code>:</p>
+    <pre><code set:text={code.pinUvx} /></pre>
+    <p>
+      If the server is yours, put <code>mcp&lt;2</code> in its dependencies, or follow the{' '}
+      <a href="https://py.sdk.modelcontextprotocol.io/v2/migration/">migration guide</a>.
+    </p>
+
     <h2 id="timeout"><code>MCP error -32001: Request timed out</code></h2>
     <p>The server started, but no answer came back in time. There are three usual causes.</p>
     <ul>
@@ -265,6 +291,7 @@ const structuredData = {
     <ul>
       <li><a href="https://modelcontextprotocol.io/docs/tools/debugging">MCP debugging guide</a></li>
       <li><a href="https://modelcontextprotocol.io/docs/develop/connect-local-servers">Connecting local servers to Claude Desktop</a></li>
+      <li><a href="https://py.sdk.modelcontextprotocol.io/v2/migration/">MCP Python SDK: moving from version 1 to 2</a></li>
       <li><a href="https://code.claude.com/docs/en/mcp">MCP in Claude Code</a></li>
       <li><a href="https://cursor.com/docs/mcp">MCP in Cursor</a></li>
       <li><a href="https://code.visualstudio.com/docs/agents/run/manage-mcp-servers">Managing MCP servers in VS Code</a></li>

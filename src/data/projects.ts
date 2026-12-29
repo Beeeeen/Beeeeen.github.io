@@ -170,7 +170,7 @@ export const projects: Project[] = [
       'A browser app for Ring doorbells that captions what a visitor says, identifies other sounds at the door, and speaks typed replies.',
     body: [
       'Flashing a light when someone rings solves only half the problem. RingRelay is about **the conversation that follows**: live captions for the resident, spoken replies for the visitor, and alerts that use shape, motion and text as well as colour.',
-      'Speech recognition and sound classification run in the browser, because a Ring session can end after 30 seconds. This is a prototype. Ring offers no way to send audio to the doorbell speaker, so replies currently play through the resident’s own device.',
+      'Speech recognition and sound classification run in the browser, because a Ring live-view session can end after 30 seconds. This is a prototype: replies play through the resident’s own device. Ring opened two-way audio to doorbells in December 2026, and RingRelay does not use it yet.',
     ],
     metrics: [
       { value: '9', label: 'Sound types' },
